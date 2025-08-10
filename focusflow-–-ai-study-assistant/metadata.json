@@ -1,0 +1,9 @@
+{
+  "name": "FocusFlow – AI Study Assistant",
+  "description": "An AI-powered Study Tracker Assistant that helps students plan study time, track progress, summarize notes, and generate quizzes to boost productivity.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "prompt": ""
+}

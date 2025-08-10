@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FocusFlow: AI Study Buddy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--color-bg);
+        color: var(--color-text-primary);
+        overscroll-behavior-y: contain;
+      }
+      .dragging-none {
+        user-select: none;
+      }
+       @keyframes card-slide-in {
+        from {
+          opacity: 0;
+          transform: translateY(30px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .animate-card-slide-in {
+        animation: card-slide-in 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+       @keyframes pop-in {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .animate-pop-in {
+        animation: pop-in 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+      }
+
+      /* Flashcard Flip Animation */
+      .flip-card { perspective: 1000px; }
+      .flip-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+      }
+      .flip-card.flipped .flip-card-inner {
+        transform: rotateY(180deg);
+      }
+      .flip-card-front, .flip-card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+      }
+      .flip-card-back {
+        transform: rotateY(180deg);
+      }
+      
+      /* New Badge Tooltip */
+      .badge-container .badge-tooltip {
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s, visibility 0.3s;
+      }
+      .badge-container:hover .badge-tooltip {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      /* New Confetti Animation */
+      @keyframes confetti-fall {
+        0% { transform: translateY(-20px) rotateZ(0deg); opacity: 1; }
+        100% { transform: translateY(150px) rotateZ(360deg); opacity: 0; }
+      }
+      .confetti-piece {
+        position: absolute;
+        width: 8px;
+        height: 16px;
+        background: #f00;
+        top: 0;
+        opacity: 0;
+        animation: confetti-fall 3s ease-out forwards;
+      }
+
+      /* Heatmap styles */
+      .heatmap-grid { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 4px; }
+      .heatmap-cell { width: 12px; height: 12px; border-radius: 2px; }
+      
+      /* Bar chart styles */
+      .bar-chart-bar { transition: height 0.5s ease-out; }
+
+      /* New Welcome Screen Animations */
+      @keyframes slow-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      .animate-slow-fade-in {
+        animation: slow-fade-in 1.5s ease-in-out forwards;
+      }
+      @keyframes text-focus-in {
+        0% {
+          filter: blur(12px);
+          opacity: 0;
+          transform: scale(1.1);
+        }
+        100% {
+          filter: blur(0px);
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .animate-text-focus-in {
+        animation: text-focus-in 1.2s cubic-bezier(0.550, 0.085, 0.680, 0.530) forwards;
+      }
+      
+      @keyframes blob {
+	      0% { transform: translate(0px, 0px) scale(1); }
+	      33% { transform: translate(30px, -50px) scale(1.1); }
+	      66% { transform: translate(-20px, 20px) scale(0.9); }
+	      100% { transform: translate(0px, 0px) scale(1); }
+      }
+      .animate-blob {
+        animation: blob 8s infinite ease-in-out;
+      }
+      .animation-delay-2000 { animation-delay: -4s; }
+      .animation-delay-4000 { animation-delay: -2s; }
+
+      @keyframes gradient-animation {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      .animate-gradient-animation {
+        animation: gradient-animation 5s ease infinite;
+      }
+
+      /* New Interaction Animations */
+      @keyframes shake-horizontal {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70% { transform: translateX(-5px); }
+        20%, 40%, 60%, 80% { transform: translateX(5px); }
+      }
+      .animate-shake-horizontal { animation: shake-horizontal 0.4s cubic-bezier(0.455, 0.030, 0.515, 0.955) both; }
+
+      @keyframes tada {
+        from { transform: scale3d(1, 1, 1); }
+        10%, 20% { transform: scale3d(.9, .9, .9) rotate3d(0, 0, 1, -3deg); }
+        30%, 50%, 70%, 90% { transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 3deg); }
+        40%, 60%, 80% { transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -3deg); }
+        to { transform: scale3d(1, 1, 1); }
+      }
+      .animate-tada { animation: tada 0.8s ease-in-out; }
+
+      @keyframes score-pop-in {
+        0% { opacity: 0; transform: translateY(20px) scale(0.8); }
+        60% { opacity: 1; transform: translateY(-10px) scale(1.1); }
+        100% { transform: translateY(0) scale(1); }
+      }
+      .animate-score-pop-in { animation: score-pop-in 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+
+      @keyframes slide-in-left {
+        from { transform: translateX(-20px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      .animate-slide-in-left { animation: slide-in-left 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+
+      @keyframes slide-in-right {
+        from { transform: translateX(20px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      .animate-slide-in-right { animation: slide-in-right 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+      
+      .active-press-scale {
+        transition: transform 0.1s ease-out;
+      }
+      .active-press-scale:active {
+        transform: scale(0.95);
+      }
+
+      :root, .theme-dark {
+        --color-bg: #10111A;
+        --color-bg-offset: #0B0C14;
+        --color-panel-bg: #191A23;
+        --color-panel-bg-translucent: rgba(25, 26, 35, 0.5);
+        --color-text-primary: #F3F4F6;
+        --color-text-secondary: #9CA3AF;
+        --color-text-tertiary: #6B7280;
+        --color-border: rgba(128, 128, 128, 0.2);
+        
+        --purple-light: #C084FC; --purple-from: #a855f7; --purple-to: #6366f1; --purple-panel: rgba(168, 85, 247, 0.1); --purple-border: rgba(168, 85, 247, 0.3);
+        --blue-light: #60A5FA; --blue-from: #3b82f6; --blue-to: #0ea5e9; --blue-panel: rgba(59, 130, 246, 0.1); --blue-border: rgba(59, 130, 246, 0.3);
+        --pink-light: #F472B6; --pink-from: #ec4899; --pink-to: #ef4444; --pink-panel: rgba(236, 72, 153, 0.1); --pink-border: rgba(236, 72, 153, 0.3);
+        --green-light: #4ADE80; --green-from: #22c55e; --green-to: #14b8a6; --green-panel: rgba(34, 197, 94, 0.1); --green-border: rgba(34, 197, 94, 0.3);
+        
+        --color-accent-panel: rgba(192, 132, 252, 0.1);
+        --color-accent-border: rgba(192, 132, 252, 0.2);
+        --color-accent-text: #DDD6FE;
+        --color-heatmap-0: #191A23;
+        --color-heatmap-1: #1E40AF;
+        --color-heatmap-2: #1D4ED8;
+        --color-heatmap-3: #2563EB;
+        --color-heatmap-4: #3B82F6;
+      }
+      .theme-light {
+        --color-bg: #F3F4F6;
+        --color-bg-offset: #E5E7EB;
+        --color-panel-bg: #FFFFFF;
+        --color-panel-bg-translucent: rgba(255, 255, 255, 0.5);
+        --color-text-primary: #111827;
+        --color-text-secondary: #4B5563;
+        --color-text-tertiary: #6B7280;
+        --color-border: rgba(0, 0, 0, 0.1);
+        
+        --purple-light: #9333ea; --purple-from: #a855f7; --purple-to: #6366f1; --purple-panel: rgba(168, 85, 247, 0.05); --purple-border: rgba(168, 85, 247, 0.2);
+        --blue-light: #2563eb; --blue-from: #3b82f6; --blue-to: #0ea5e9; --blue-panel: rgba(59, 130, 246, 0.05); --blue-border: rgba(59, 130, 246, 0.2);
+        --pink-light: #db2777; --pink-from: #ec4899; --pink-to: #ef4444; --pink-panel: rgba(236, 72, 153, 0.05); --pink-border: rgba(236, 72, 153, 0.2);
+        --green-light: #16a34a; --green-from: #22c55e; --green-to: #14b8a6; --green-panel: rgba(34, 197, 94, 0.05); --green-border: rgba(34, 197, 94, 0.2);
+        
+        --color-accent-panel: rgba(147, 51, 234, 0.1);
+        --color-accent-border: rgba(147, 51, 234, 0.2);
+        --color-accent-text: #9333ea;
+        --color-heatmap-0: #EBEDF0;
+        --color-heatmap-1: #9BE9A8;
+        --color-heatmap-2: #40C463;
+        --color-heatmap-3: #30A14E;
+        --color-heatmap-4: #216E39;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.1.0/",
+    "react/": "https://esm.sh/react@^19.1.0/",
+    "react": "https://esm.sh/react@^19.1.0",
+    "@google/genai": "https://esm.sh/@google/genai@^1.11.0",
+    "marked": "https://esm.sh/marked@^13.0.2"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="text-gray-200">
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
